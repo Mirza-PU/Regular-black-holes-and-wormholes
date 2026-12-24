@@ -1,9 +1,36 @@
-Physics-Informed Neural Networks for Regular Black Holes and Wormholes in Mixed Scalar-$f(R)$ GravityPyTorch implementation of Physics-Informed Neural Networks (PINNs) for verifying and extending vacuum reconstructions of regular black holes and wormholes in mixed scalar-$f(R)$ gravity, accompanying our manuscript submitted to Physics of the Dark Universe:M. M. Hussain, M. Z.-u.-H. Bhatti, and J. U. Rahman, "Physics-informed neural networks for regular black holes and wormholes in mixed scalar-$f(R)$ gravity: verification and ansatz-free reconstruction."OverviewStarting from the mixed scalar-$f(R)$ vacuum reconstruction framework of García-Cutillas, Contreras, and Bargueño (arXiv:2612.31327v1), where a prescribed metric is an exact vacuum solution of $S = \kappa \int d^4x \sqrt{-g}\,f(X)$ under the sufficient conditions $X = X_0$ and $f(X_0) = f'(X_0) = 0$, this repository solves the radial kinematic constraint:$$X(r) = \phi(r)R(r) + V(\phi(r)) - \frac{A(r)}{\phi(r)}\left(\frac{d\phi}{dr}\right)^2 = 0$$The code is organized into two parts:Part A — Verification (Sec. IV.B): A log-space single-network PINN with hard boundary-condition ansatzes that reproduces the analytical horizon-crossing ODE solutions for the extremal Hayward ($m/m_* = 1.0, l = 1, C_3 = 1$) and Simpson-Visser ($m = 1, a = 0.9, C_4 = 1$) geometries across $r \in [10^{-3}, 10^3]$.Part B — Novel Extensions (Dual-Network PINN): A two-stage (Adam + L-BFGS) dual-network PINN that learns both $\hat{\phi}(r)$ and $\hat{V}(r)$ directly from the full kinematic constraint without assuming the hand-picked numerator ansatz $N_i(r) = C_i P_i(r)$:Ext. 1 (Hayward Dual-PINN): Discovers a nontrivial scalar profile ($\max\phi \approx 1.5500$) with a smoother, slightly shallower core potential ($\hat{V} \approx -18.5$ vs. $-19.6$ analytically).Ext. 2 (Two-Sided Simpson-Visser): Reconstructs smooth, symmetric scalar profiles and potentials across the full two-sided domain $r \in [-20, 20]$ crossing the bounce throat $r = 0$ for the black-bounce ($a = 0.9$), one-way wormhole ($a = 2.0$), and two-way traversable wormhole ($a = 2.5$) regimes.Five-Seed Audit SummaryAll experiments are audited across five random seeds ($s \in \{42, 43, 44, 45, 46\}$):CaseMetricMax (median [IQR])Median (median [IQR])max⁡ϕ\max\phimaxϕ (mean ±\pm± std)Verify Hayward ($m/m_*=1.0$)rel_err3.37e-03 [3.16e-04]2.08e-03 [1.87e-04]1.6422 $\pm$ 0.0011Verify SV ($a=0.9$)rel_err2.90e-04 [1.50e-04]8.30e-05 [7.70e-05]2.7436 $\pm$ 0.0013Ext1 Hayward Dual-PINN$\Vert{}X\Vert{}$9.01e-03 [3.90e-03]2.26e-03 [1.11e-03]1.5500 $\pm$ 0.000023Ext2 SV Black-bounce ($a=0.9$)$\Vert{}X\Vert{}$4.31e-03 [1.80e-03]1.20e-03 [5.32e-04]1.5000 $\pm$ 0.000007Ext2 SV One-way WH ($a=2.0$)$\Vert{}X\Vert{}$2.84e-03 [9.63e-04]1.29e-03 [4.80e-04]1.4501 $\pm$ 0.000068Ext2 SV Traversable WH ($a=2.5$)$\Vert{}X\Vert{}$2.69e-03 [5.10e-04]1.10e-03 [3.08e-04]1.4002 $\pm$ 0.000122FiguresRunning the script generates four publication-ready figures inside mixed_scalar_fR_paper_outputs/:fig1_hayward_verification_vs_ext1.png — Hayward $\phi(r)$ and $V(r)$ comparing the analytical ODE reference, 5-seed verification PINN band, and Ext. 1 Dual-PINN.fig2_sv_verification_and_twosided.png — Simpson-Visser verification ($a=0.9$) alongside two-sided symmetric $\hat{\phi}(r)$ and $\hat{V}(r)$ across $r \in [-10, 10]$ for $a = 0.9, 2.0, 2.5$.fig3_residuals_and_convergence.png — Pointwise kinematic constraint residual $\vert{}X(r)\vert{}$ and Adam training convergence (median and IQR over 5 seeds).fig4_multiseed_audit_bars.png — Five-seed boxplot distributions of $\max\vert{}X(r)\vert{}$ and median $\vert{}X(r)\vert{}$.Requirements & UsagePython dependenciespip install torch numpy scipy matplotlib pandas
-Run the 5-seed audit & generate all figures/tablespython run_multiseed_pinn.py
-All outputs (figures, multiseed_raw.csv, multiseed_summary.csv, and table_multiseed.tex) will be saved in mixed_scalar_fR_paper_outputs/.Compile the LaTeX manuscriptUpload mixed_scalar_fR_PINN_universal.tex together with the four PNG figures (fig1–fig4) to Overleaf or compile locally with pdflatex.CitationIf you use this code or data, please cite:@article{Hussain2026PINN,
-  title={Physics-informed neural networks for regular black holes and wormholes in mixed scalar-$f(R)$ gravity: verification and ansatz-free reconstruction},
-  author={Hussain, Mirza Mudassar and Bhatti, M. Zaeem-ul-Haq and Rahman, Jamshaid Ul},
-  journal={Physics of the Dark Universe},
-  year={2026}
-}
-LicenseThis project is released under the MIT License.
+# Physics-Informed Neural Networks for Regular Black Holes and Wormholes in Mixed Scalar-$f(R)$ Gravity
+
+PyTorch implementation for the paper *"Physics-informed neural networks for regular black holes and wormholes in mixed scalar-$f(R)$ gravity: verification and ansatz-free reconstruction"* (submitted to *Physics of the Dark Universe*).
+
+This repository verifies the horizon-crossing solutions of García-Cutillas, Contreras, and Bargueño (2026) [`arXiv:2612.31327v1`] and extends them in two directions:
+1. **Ansatz-free dual-network inverse discovery (Ext. 1):** Learns both $\hat{\phi}(r)$ and $\hat{V}(r)$ directly from the full kinematic constraint without assuming the numerator ansatz $N_i(r)=C_i P_i(r)$.
+2. **Two-sided Simpson-Visser reconstruction (Ext. 2):** Extends the solution smoothly across the bounce throat $r=0$ on $r\in[-20,20]$ for black-bounce ($a=0.9$), one-way wormhole ($a=2.0$), and traversable wormhole ($a=2.5$) regimes.
+
+## Key Features
+- Log-space residual scaling for multi-decade radial domains ($r \in [10^{-3}, 10^3]$).
+- Symmetric coordinate mapping ($x = \operatorname{arsinh}(r)$) for two-sided wormhole geometries.
+- Hard boundary-condition ansatzes enforcing $\hat{\phi}(r_{\max}) = 1$ and $\hat{V}(r_{\max}) = 0$.
+- Two-stage optimization (Adam + L-BFGS) with a 5-seed statistical audit (`seeds = [42, 43, 44, 45, 46]`).
+
+## Five-Seed Audit Summary
+
+| Case | Metric | Max (median [IQR]) | Median (median [IQR]) | $\max\phi$ (mean ± std) |
+| :--- | :---: | :---: | :---: | :---: |
+| Verify Hayward ($m/m_*=1.0$) | `rel_err` | $3.37\times 10^{-3}$ [$3.16\times 10^{-4}$] | $2.08\times 10^{-3}$ [$1.87\times 10^{-4}$] | $1.6422 \pm 0.0011$ |
+| Verify SV ($a=0.9$) | `rel_err` | $2.90\times 10^{-4}$ [$1.50\times 10^{-4}$] | $8.30\times 10^{-5}$ [$7.70\times 10^{-5}$] | $2.7436 \pm 0.0013$ |
+| Ext1 Hayward Dual-PINN | $\|X\|$ | $9.01\times 10^{-3}$ [$3.90\times 10^{-3}$] | $2.26\times 10^{-3}$ [$1.11\times 10^{-3}$] | $1.5500 \pm 0.000023$ |
+| Ext2 SV Black-bounce ($a=0.9$) | $\|X\|$ | $4.31\times 10^{-3}$ [$1.80\times 10^{-3}$] | $1.20\times 10^{-3}$ [$5.32\times 10^{-4}$] | $1.5000 \pm 0.000007$ |
+| Ext2 SV One-way WH ($a=2.0$) | $\|X\|$ | $2.84\times 10^{-3}$ [$9.63\times 10^{-4}$] | $1.29\times 10^{-3}$ [$4.80\times 10^{-4}$] | $1.4501 \pm 0.000068$ |
+| Ext2 SV Traversable WH ($a=2.5$) | $\|X\|$ | $2.69\times 10^{-3}$ [$5.10\times 10^{-4}$] | $1.10\times 10^{-3}$ [$3.08\times 10^{-4}$] | $1.4002 \pm 0.000122$ |
+
+## Generated Figures
+All outputs are saved to `mixed_scalar_fR_paper_outputs/`:
+- `fig1_hayward_verification_vs_ext1.png` — Hayward $\phi(r)$ and $V(r)$ comparing the analytical ODE reference, 5-seed verification PINN, and Ext. 1 Dual-PINN.
+- `fig2_sv_verification_and_twosided.png` — Simpson-Visser verification ($a=0.9$) and two-sided $\hat{\phi}(r), \hat{V}(r)$ across $r=0$ for $a \in \{0.9, 2.0, 2.5\}$.
+- `fig3_residuals_and_convergence.png` — Pointwise kinematic residual $|X(r)|$ and Adam convergence curves (median and IQR over 5 seeds).
+- `fig4_multiseed_audit_bars.png` — Five-seed boxplots of $\max|X(r)|$ and median $|X(r)|$.
+
+## Requirements & Usage
+```bash
+pip install torch numpy scipy pandas matplotlib
+python run_multiseed_pinn.py
